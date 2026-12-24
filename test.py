@@ -309,3 +309,20 @@ def test_matplotlib_compatibility_issue_125():
         assert isinstance(bax._is_last_col(ax), bool)
     
     plt.close('all')
+
+
+def test_inner_ticks_stay_hidden_after_resize():
+    fig = plt.figure(figsize=(6.4, 4.8))
+    try:
+        grid = GridSpec(1, 2)
+        bax = brokenaxes(ylims=((0, 0.1), (0.5, 17)), subplot_spec=grid[0])
+        bax.scatter([1, 2, 3, 4], [1, 4, 9, 16])
+        fig.canvas.draw()
+        fig.set_figwidth(14)
+        fig.canvas.draw()
+        upper, lower = bax.axs
+        assert not any(line.get_visible() for line in upper.xaxis.get_ticklines())
+        assert not upper.get_xticklabels()
+        assert any(line.get_visible() for line in lower.xaxis.get_ticklines())
+    finally:
+        plt.close(fig)

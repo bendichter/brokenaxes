@@ -254,9 +254,11 @@ class BrokenAxes:
 
         # Helper function to hide axis elements
         def hide_axis_elements(axis):
-            for element in (axis.get_majorticklines() + axis.get_minorticklines() +
-                            axis.get_majorticklabels() + axis.get_minorticklabels()):
-                element.set_visible(False)
+            # Also hide ticks created on a later draw, e.g. after a resize.
+            axis.set_tick_params(
+                which="both", tick1On=False, tick2On=False,
+                label1On=False, label2On=False,
+            )
 
         for ax in self.axs:
             ax.xaxis.tick_bottom()
